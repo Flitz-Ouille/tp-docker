@@ -1,0 +1,38 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: mysql-db
+    environment:
+      MYSQL_ROOT_PASSWORD: "RootSql123*"
+      MYSQL_DATABASE: "company"
+      MYSQL_USER: "appuser"
+      MYSQL_PASSWORD: "AppUser123*"
+    volumes:
+      - db_data:/var/lib/mysql
+    restart: unless-stopped
+
+  php:
+    build: ./php
+    container_name: php-fpm
+    volumes:
+      - ./src:/var/www/html
+    depends_on:
+      - db
+
+  apache:
+    image: httpd:2.4
+    container_name: apache-web
+    ports:
+      - "8080:80"
+    volumes:
+      - ./src:/var/www/html
+      - ./apache/my-vhost.conf:/usr/local/apache2/conf/extra/my-vhost.conf
+    depends_on:
+      - php
+    command: >
+      sh -c "echo 'Include conf/extra/my-vhost.conf' >> /usr/local/apache2/conf/httpd.conf &&
+             httpd-foreground"
+
+volumes:
+  db_data:
+

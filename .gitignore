@@ -1,0 +1,7 @@
+# Docker
+db_data/
+*.log
+
+# Éditeur / système
+*.swp
+.DS_Store
